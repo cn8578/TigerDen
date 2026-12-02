@@ -90,6 +90,9 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 .quest-panel{background:linear-gradient(160deg,#e4edc9,#d1e5a2);border-radius:20px;padding:18px;position:relative;overflow:hidden}
 .quest-panel:after{content:"🌿  🌱  🍃  🌿";display:block;text-align:center;letter-spacing:13px;font-size:23px;opacity:.65;padding-top:16px}
 .quest-panel .quest{background:#fffdf7}
+.daily-streak{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 24px;padding:18px 20px;background:linear-gradient(120deg,#f8eddb,#eef1df);border:1px solid #e8e5d8;border-radius:18px}
+.daily-streak-main{display:flex;align-items:center;gap:13px}.streak-flame{font-size:31px}.streak-number{font-size:27px;font-weight:850;color:var(--forest);line-height:1}.streak-copy b{display:block;font-size:14px;color:var(--forest)}.streak-copy small{display:block;color:#7c806e;font-size:11px;margin-top:4px}.streak-best{text-align:right;color:#777b69;font-size:11px}.streak-best strong{display:block;color:var(--forest);font-size:17px;margin-top:3px}
+.archive-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .reflection-switch{display:flex;gap:7px;padding:5px;background:#f0eee5;border-radius:15px;margin:0 0 18px}
 .reflection-switch button{flex:1;border:0;background:transparent;color:#758069;padding:11px 14px;border-radius:11px;font-weight:750;font-size:13px}
 .reflection-switch button.active{background:white;color:var(--forest);box-shadow:0 2px 8px #403b2612}
@@ -277,6 +280,10 @@ body:not(.authenticated) .auth-gate{display:flex}
    </div>
   </div>
   
+ <section class="daily-streak" aria-label="Daily login streak">
+  <div class="daily-streak-main"><span class="streak-flame">🔥</span><div><div class="streak-copy"><b>Your daily streak</b><small id="streakMessage">Log in each day to grow your streak.</small></div><div class="streak-number"><span id="streakCount">0</span> <span style="font-size:13px;font-weight:700">days</span></div></div></div>
+  <div class="streak-best">Personal best<strong id="streakBest">0 days</strong></div>
+ </section>
  <div class="home-closet">
   <div class="panel" style="background:#f8eddb"><div class="eyebrow">A TREAT FOR YOUR TIGER</div><h3>Little things for your companion.</h3><p>Trade your points for accessories. Your tiger is already proud of you.</p><div style="font-size:65px;text-align:center">🐯</div><div id="equipped" class="muted" style="text-align:center">No accessories equipped yet</div></div>
   <div class="section-head"><h3>Tiger coat colors</h3><span class="muted">Choose a calm new shade</span></div><div class="store-grid" id="coatStore"></div><div class="section-head"><h3>Accessories</h3><span class="muted">Dress up your tiger</span></div><div class="store-grid" id="store"></div>
@@ -291,7 +298,7 @@ body:not(.authenticated) .auth-gate{display:flex}
   <div id="reflectionMode" class="reflection-mode active">
    <div class="panel"><div class="eyebrow">A SPACE JUST FOR YOU</div><h3 id="journalPrompt">What’s on your mind today?</h3><p>Your reflections are private to your account. You can choose to share a copy with your verified university community.</p>
     <textarea id="reflection" placeholder="Be honest, be messy, be kind to yourself…"></textarea>
-    <div class="form-row"><label class="check"><input type="checkbox" id="shareReflection"> Share this reflection to the campus den</label><button class="btn" onclick="saveReflection()">Save reflection · +20 pts</button></div>
+    <div class="form-row"><button class="btn secondary" type="button" onclick="saveReflection(false)">Save privately · +20 pts</button><button class="btn" type="button" onclick="saveReflection(true)">Save &amp; post to Den · +20 pts</button></div>
    </div>
    <div class="section-head archive-head"><h3>Your growth archive</h3><div class="archive-controls"><span class="muted" id="entryCount">0 reflections</span><button class="linkbtn" id="archiveToggle" type="button" aria-expanded="true" onclick="toggleArchive()">Collapse archive −</button></div></div>
    <div class="panel" id="history"><p>Your story is still being written. Save a reflection to begin your archive. 🌱</p></div>
@@ -331,25 +338,7 @@ body:not(.authenticated) .auth-gate{display:flex}
    <div id="togetherFeed"></div>
    <div class="panel gentle-note"><b>A gentle reminder</b><p>You can read without posting. You can leave a response private in My Growth instead. No one owes the community a personal story.</p></div>
   </div>
-  <div class="panel den-composer">
-   <div class="eyebrow">SHARE WITH YOUR COMMUNITY</div>
-   <div id="denPromptLabel" class="den-prompt-label" hidden></div>
-   <textarea id="postText" placeholder="What's on your mind? Share only what feels comfortable."></textarea>
-   <div class="form-row"><button class="btn" onclick="publishPost()">Post to the Den</button><button class="btn secondary" type="button" onclick="clearDenPrompt()">Clear prompt</button></div>
-  </div>
-  <div class="section-head"><h3>Original reflection prompts</h3><span class="muted">Choose one to start a post</span></div>
-  <div class="den-prompt-grid">
-   <button class="den-prompt-card" onclick="useDenPrompt(0)"><b>Tell us about a recent failure.</b><small>Reflection</small></button>
-   <button class="den-prompt-card" onclick="useDenPrompt(1)"><b>Name 5 things you are grateful for today.</b><small>Gratitude</small></button>
-   <button class="den-prompt-card" onclick="useDenPrompt(2)"><b>Name your Rose, Bud, and Thorn of today.</b><small>Check-in</small></button>
-  </div>
-  <div class="section-head"><h3>Side quests</h3><span class="muted">Share what you did or learned</span></div>
-  <div class="den-prompt-grid">
-   <button class="den-prompt-card" onclick="shareQuestToDen('beauty')"><b>🌿 Notice something beautiful</b><small>Share a photo or describe something beautiful you noticed on campus.</small></button>
-   <button class="den-prompt-card" onclick="shareQuestToDen('friend')"><b>💌 Reach out to a friend</b><small>Share how you reached out or invited someone in.</small></button>
-   <button class="den-prompt-card" onclick="shareQuestToDen('resume')"><b>🧡 Make a failure résumé</b><small>Share a setback, what it taught you, and what you would tell someone else.</small></button>
-   <button class="den-prompt-card" onclick="shareQuestToDen('thanks')"><b>✉️ Write a thank-you note</b><small>Share what gratitude helped you notice.</small></button>
-  </div>
+  <div class="panel gentle-note"><b>Have something you'd like to share?</b><p>Write a reflection and choose “Save &amp; post to Den” in the Reflections tab. Your Tiger name is shown, never your real name or email.</p></div>
   <div class="section-head"><h3>Community stories</h3><span class="muted">A little less alone</span></div>
   <div id="feed"></div>
  </section>
@@ -532,8 +521,23 @@ function renderCoats(){
  // Tint each preview independently with the exact same supplied artwork.
  el.querySelectorAll('.store-item').forEach((card,i)=>{const c=COATS.filter(x=>x.id!=='original')[i];const im=card.querySelector('img');recolorData(TIGER_SITTING,c.hex).then(url=>im.src=url)});
 }
-function buyCoat(id){const c=COATS.find(x=>x.id===id);if(!c||ownedCoats.includes(id))return;if(points<c.cost){toast('You need '+(c.cost-points)+' more points for this coat.');return}points-=c.cost;ownedCoats.push(id);coat=id;persist();refreshTigerAppearance();toast(c.name+' coat unlocked!')}
-function selectCoat(id){if(!ownedCoats.includes(id))return;coat=id;persist();refreshTigerAppearance();toast('Your tiger has a new coat color!')}
+async function buyCoat(id){
+ const c=COATS.find(x=>x.id===id);if(!c||ownedCoats.includes(id))return;
+ if(!currentUser){toast('Sign in before purchasing coat colors so they can be saved to your account.');return}
+ if(points<c.cost){toast('You need '+(c.cost-points)+' more points for this coat.');return}
+ const oldPoints=points,oldOwned=[...ownedCoats],oldCoat=coat;
+ points-=c.cost;ownedCoats.push(id);coat=id;
+ const saved=await persist();
+ if(!saved){points=oldPoints;ownedCoats=oldOwned;coat=oldCoat;persist();renderStore();return}
+ await refreshTigerAppearance();toast(c.name+' coat unlocked and saved to your account!');
+}
+async function selectCoat(id){
+ if(!ownedCoats.includes(id))return;
+ const oldCoat=coat;coat=id;
+ const saved=await persist();
+ if(!saved){coat=oldCoat;persist();renderStore();return}
+ await refreshTigerAppearance();toast('Your tiger has a new coat color!');
+}
 
 function petTiger(){let t=document.getElementById('tiger');t.classList.remove('pat');void t.offsetWidth;t.classList.add('pat');toast('A happy little purr just for you ♡')}
 let archiveExpanded=true;
@@ -703,6 +707,31 @@ async function initializeAuth() {
   if (result.data.session) await handleAuthSession(result.data.session);
   else document.body.classList.remove('authenticated');
 }
+function localDateKey(date=new Date()){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+d;
+}
+async function recordDailyLogin(){
+ if(!currentUser||!currentProfile)return;
+ const today=localDateKey();
+ const last=currentProfile.last_login_date?String(currentProfile.last_login_date).slice(0,10):'';
+ let streak=Number(currentProfile.login_streak)||0;
+ let best=Number(currentProfile.best_login_streak)||0;
+ if(last===today){renderDailyStreak();return;}
+ const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+ streak=last===localDateKey(yesterday)?streak+1:1;
+ best=Math.max(best,streak);
+ const update=await supabaseClient.from('profiles').update({last_login_date:today,login_streak:streak,best_login_streak:best}).eq('user_id',currentUser.id);
+ if(update.error){console.error('Could not save daily login streak',update.error);toast('Your daily streak could not be updated.');return;}
+ currentProfile.last_login_date=today;currentProfile.login_streak=streak;currentProfile.best_login_streak=best;
+ renderDailyStreak();
+}
+function renderDailyStreak(){
+ const streak=Number(currentProfile?.login_streak)||0,best=Number(currentProfile?.best_login_streak)||0;
+ const count=document.getElementById('streakCount'),record=document.getElementById('streakBest'),message=document.getElementById('streakMessage');
+ if(count)count.textContent=streak;if(record)record.textContent=best+' day'+(best===1?'':'s');
+ if(message)message.textContent=streak?'You’ve checked in '+streak+' day'+(streak===1?'':'s')+' in a row. Come back tomorrow to keep it going!':'Log in each day to grow your streak.';
+}
 async function handleAuthSession(session) {
   if (!session || !session.user) {
     currentUser = null; currentProfile = null; activeUserId = null;
@@ -718,13 +747,14 @@ async function handleAuthSession(session) {
   if (activeUserId === user.id && currentProfile) return;
   currentUser = user; activeUserId = user.id;
   const profileResult = await supabaseClient.from('profiles')
-    .select('user_id,email_domain,display_name,tiger_name,points,bought_items,equipped_item,equipped_items,coat,owned_coats,completed_quests')
+    .select('user_id,email_domain,display_name,tiger_name,points,bought_items,equipped_item,equipped_items,coat,owned_coats,completed_quests,login_streak,best_login_streak,last_login_date')
     .eq('user_id', user.id).single();
   if (profileResult.error || !profileResult.data) {
     setAuthMessage('Your account is verified, but its profile could not be loaded. Please refresh or contact the site administrator.');
     return;
   }
   currentProfile = profileResult.data;
+  await recordDailyLogin();
   points = Number(currentProfile.points ?? 80);
   bought = Array.isArray(currentProfile.bought_items) ? currentProfile.bought_items : [];
   equipped = currentProfile.equipped_item || '';
@@ -769,7 +799,7 @@ async function loadAccountData() {
   togetherResponses=(results[4].data||[]).map(p=>({who:p.author_name||'A fellow tiger',text:p.content,date:new Date(p.created_at).toLocaleString(),coat:p.author_coat||'original',accessories:Array.isArray(p.author_accessories)?p.author_accessories:[]}));
   renderHistory(); renderFeed(); renderGrowTogether(); renderTogetherFeed();
 }
-function persist() {
+async function persist() {
   localStorage.setItem('denPoints',points);
   localStorage.setItem('denBought',JSON.stringify(bought));
   localStorage.setItem('denEquipped',equippedItems[0]||'');
@@ -778,13 +808,15 @@ function persist() {
   localStorage.setItem('denCoats',JSON.stringify(ownedCoats));
   localStorage.setItem('denQuests',JSON.stringify(completedQuests));
   const pointEl=document.getElementById('points'); if(pointEl)pointEl.textContent=points;
-  if (currentUser && currentProfile) {
-    currentProfile.points=points; currentProfile.bought_items=bought; currentProfile.equipped_item=equippedItems[0]||''; currentProfile.equipped_items=equippedItems;
-    currentProfile.coat=coat; currentProfile.owned_coats=ownedCoats; currentProfile.completed_quests=completedQuests;
-    supabaseClient.from('profiles').update({
-      points:points,bought_items:bought,equipped_item:equippedItems[0]||'',equipped_items:equippedItems,coat:coat,owned_coats:ownedCoats,completed_quests:completedQuests
-    }).eq('user_id',currentUser.id).then(({error})=>{if(error)console.error('Could not sync progress',error);});
+  if(currentUser&&currentProfile){
+    currentProfile.points=points;currentProfile.bought_items=bought;currentProfile.equipped_item=equippedItems[0]||'';currentProfile.equipped_items=equippedItems;
+    currentProfile.coat=coat;currentProfile.owned_coats=ownedCoats;currentProfile.completed_quests=completedQuests;
+    const {error}=await supabaseClient.from('profiles').update({
+      points,bought_items:bought,equipped_item:equippedItems[0]||'',equipped_items:equippedItems,coat,owned_coats:ownedCoats,completed_quests:completedQuests
+    }).eq('user_id',currentUser.id);
+    if(error){console.error('Could not sync progress',error);toast('Your changes could not be saved to your account. Please try again.');return false;}
   }
+  return true;
 }
 function go(page) {
   if(page==='grow'){openGrowDrawer();return;}
@@ -820,20 +852,18 @@ async function loadGrowData() {
   growContributions=(r.data||[]).map(c=>({id:c.id,user_id:c.user_id,goal:c.milestone_key,date:c.contribution_date,dateKey:c.contribution_date,note:c.note}));
   renderGrowTogether();
 }
-async function saveReflection() {
-  const field=document.getElementById('reflection'), value=field.value.trim();
+async function saveReflection(shareToDen=false) {
+  const field=document.getElementById('reflection'),value=field.value.trim();
   if(!value){toast('Add a few words before saving.');return}
-  if(!currentUser){toast('Sign in to save a private reflection.');return}
+  if(!currentUser){toast('Sign in to save a reflection.');return}
   const save=await supabaseClient.from('reflections').insert({content:value});
   if(save.error){toast('Your reflection could not be saved: '+save.error.message);return}
-  const share=document.getElementById('shareReflection').checked;
-  if(share){
+  if(shareToDen){
     const post=await supabaseClient.from('community_posts').insert({content:value,post_type:'community'});
-    if(post.error)toast('Your private reflection was saved, but sharing failed.');
+    if(post.error){toast('Reflection saved privately, but posting to the Den failed: '+post.error.message);field.value='';await loadAccountData();return}
   }
-  field.value='';document.getElementById('shareReflection').checked=false;
-  points+=20;persist();await loadAccountData();
-  toast(share?'Reflection saved and shared · +20 points':'Private reflection saved · +20 points');
+  field.value='';points+=20;await persist();await loadAccountData();
+  toast(shareToDen?'Reflection saved and posted to the Den · +20 points':'Reflection saved privately · +20 points');
 }
 function renderHistory() {
   const h=document.getElementById('history'); if(!h)return;
