@@ -884,10 +884,12 @@ function useDenPrompt(index){
 }
 function shareQuestToDen(id){
  const q=QUESTS[id];if(!q)return;
- selectedDenPrompt='Side quest — '+q.title;
- const label=document.getElementById('denPromptLabel');label.textContent=selectedDenPrompt;label.hidden=false;
- const field=document.getElementById('postText');field.placeholder=q.desc+' Write what you did, noticed, or learned…';field.value='';
- go('community');field.focus();
+ go('journal');setReflectionMode('reflection');
+ document.getElementById('journalPrompt').textContent='Side quest — '+q.title;
+ const field=document.getElementById('reflection');
+ field.placeholder=q.desc+' Write what you did, noticed, or learned…';
+ field.focus();
+ toast('Write about your side quest, then choose “Save & post to Den” to share it.');
 }
 function clearDenPrompt(){
  selectedDenPrompt='';
