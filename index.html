@@ -90,6 +90,16 @@ textarea{resize:vertical;min-height:115px;line-height:1.5}
 .quest-panel{background:linear-gradient(160deg,#e4edc9,#d1e5a2);border-radius:20px;padding:18px;position:relative;overflow:hidden}
 .quest-panel:after{content:"🌿  🌱  🍃  🌿";display:block;text-align:center;letter-spacing:13px;font-size:23px;opacity:.65;padding-top:16px}
 .quest-panel .quest{background:#fffdf7}
+.reflection-switch{display:flex;gap:7px;padding:5px;background:#f0eee5;border-radius:15px;margin:0 0 18px}
+.reflection-switch button{flex:1;border:0;background:transparent;color:#758069;padding:11px 14px;border-radius:11px;font-weight:750;font-size:13px}
+.reflection-switch button.active{background:white;color:var(--forest);box-shadow:0 2px 8px #403b2612}
+.reflection-mode[hidden]{display:none!important}.reflection-mode.active{display:block}
+.archive-head{align-items:center}.archive-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#history.archive-collapsed{display:none}
+.vote-button{border:1px solid #e2e8d9;background:#f7faf3;color:#657a54;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:750}
+.vote-button.voted{background:#e5efd9;border-color:#a8bd91;color:#42613a}
+.vote-button:disabled{opacity:.5;cursor:wait}
+
 .profile{background:#e8edda}
 
 @media(max-width:760px){
@@ -274,25 +284,33 @@ body:not(.authenticated) .auth-gate{display:flex}
  </section>
 
  <section class="page" id="journal">
-  <div class="panel"><div class="eyebrow">A SPACE JUST FOR YOU</div><h3 id="journalPrompt">What’s on your mind today?</h3><p>Your reflections are private to your account. You can choose to share a copy with your verified university community.</p>
-   <textarea id="reflection" placeholder="Be honest, be messy, be kind to yourself…"></textarea>
-   <div class="form-row"><label class="check"><input type="checkbox" id="shareReflection"> Share this reflection to the campus den</label><button class="btn" onclick="saveReflection()">Save reflection · +20 pts</button></div>
+  <div class="reflection-switch" role="tablist" aria-label="Reflection activities">
+   <button type="button" class="active" id="reflectionModeBtn" role="tab" aria-selected="true" onclick="setReflectionMode('reflection')">My reflections</button>
+   <button type="button" id="questModeBtn" role="tab" aria-selected="false" onclick="setReflectionMode('quests')">Side quests</button>
   </div>
-  <div class="section-head"><h3>Your growth archive</h3><span class="muted" id="entryCount">0 reflections</span></div>
-  <div class="panel" id="history"><p>Your story is still being written. Save a reflection to begin your archive. 🌱</p></div>
-  <div class="section-head"><h3>Daily prompts</h3><span class="muted">Small steps count</span></div>
-  <div class="prompt-grid">
-   <article class="prompt"><small>Reflection · +20 pts</small><p>Tell us about a recent failure.</p><button onclick="startPrompt('Tell us about a recent failure.')">Reflect on this →</button></article>
-   <article class="prompt"><small>Gratitude · +50 pts</small><p>Name 5 things you are grateful for today.</p><button onclick="startPrompt('Name 5 things you are grateful for today.')">Reflect on this →</button></article>
-   <article class="prompt"><small>Check-in · +10 pts</small><p>Name your Rose, Bud, and Thorn of today.</p><button onclick="startPrompt('Name your Rose, Bud, and Thorn of today.')">Reflect on this →</button></article>
+  <div id="reflectionMode" class="reflection-mode active">
+   <div class="panel"><div class="eyebrow">A SPACE JUST FOR YOU</div><h3 id="journalPrompt">What’s on your mind today?</h3><p>Your reflections are private to your account. You can choose to share a copy with your verified university community.</p>
+    <textarea id="reflection" placeholder="Be honest, be messy, be kind to yourself…"></textarea>
+    <div class="form-row"><label class="check"><input type="checkbox" id="shareReflection"> Share this reflection to the campus den</label><button class="btn" onclick="saveReflection()">Save reflection · +20 pts</button></div>
+   </div>
+   <div class="section-head archive-head"><h3>Your growth archive</h3><div class="archive-controls"><span class="muted" id="entryCount">0 reflections</span><button class="linkbtn" id="archiveToggle" type="button" aria-expanded="true" onclick="toggleArchive()">Collapse archive −</button></div></div>
+   <div class="panel" id="history"><p>Your story is still being written. Save a reflection to begin your archive. 🌱</p></div>
+   <div class="section-head"><h3>Daily prompts</h3><span class="muted">Small steps count</span></div>
+   <div class="prompt-grid">
+    <article class="prompt"><small>Reflection · +20 pts</small><p>Tell us about a recent failure.</p><button onclick="startPrompt('Tell us about a recent failure.')">Reflect on this →</button></article>
+    <article class="prompt"><small>Gratitude · +50 pts</small><p>Name 5 things you are grateful for today.</p><button onclick="startPrompt('Name 5 things you are grateful for today.')">Reflect on this →</button></article>
+    <article class="prompt"><small>Check-in · +10 pts</small><p>Name your Rose, Bud, and Thorn of today.</p><button onclick="startPrompt('Name your Rose, Bud, and Thorn of today.')">Reflect on this →</button></article>
+   </div>
   </div>
-  <div class="section-head"><h3>Side quests</h3><span class="muted">Earn points, at your pace</span></div>
-  <div class="quest-panel"><div class="quest-list" id="questList">
-   <div class="quest" data-quest="beauty"><div class="qicon">🌿</div><div class="quest-copy"><b>Notice something beautiful</b><small>Share a photo from campus</small></div><span class="reward">+10 pts</span><button class="quest-action" onclick="openQuest('beauty')">Complete</button><button class="quest-share" onclick="shareQuestToDen('beauty')">Share to Den</button></div>
-   <div class="quest" data-quest="friend"><div class="qicon">💌</div><div class="quest-copy"><b>Reach out to a friend</b><small>Send an invitation to someone</small></div><span class="reward">+20 pts</span><button class="quest-action" onclick="openQuest('friend')">Complete</button><button class="quest-share" onclick="shareQuestToDen('friend')">Share to Den</button></div>
-   <div class="quest" data-quest="resume"><div class="qicon">🧡</div><div class="quest-copy"><b>Make a failure résumé</b><small>Write down what setbacks taught you</small></div><span class="reward">+200 pts</span><button class="quest-action" onclick="openQuest('resume')">Complete</button><button class="quest-share" onclick="shareQuestToDen('resume')">Share to Den</button></div>
-   <div class="quest" data-quest="thanks"><div class="qicon">✉️</div><div class="quest-copy"><b>Write a thank-you note</b><small>Make someone's day</small></div><span class="reward">+30 pts</span><button class="quest-action" onclick="openQuest('thanks')">Complete</button><button class="quest-share" onclick="shareQuestToDen('thanks')">Share to Den</button></div>
-  </div></div>
+  <div id="questsMode" class="reflection-mode" hidden>
+   <div class="section-head"><h3>Small steps, meaningful moments</h3><span class="muted">Earn points at your pace</span></div>
+   <div class="quest-panel"><div class="quest-list" id="questList">
+    <div class="quest" data-quest="beauty"><div class="qicon">🌿</div><div class="quest-copy"><b>Notice something beautiful</b><small>Share a photo from campus</small></div><span class="reward">+10 pts</span><button class="quest-action" onclick="openQuest('beauty')">Complete</button><button class="quest-share" onclick="shareQuestToDen('beauty')">Share to Den</button></div>
+    <div class="quest" data-quest="friend"><div class="qicon">💌</div><div class="quest-copy"><b>Reach out to a friend</b><small>Send an invitation to someone</small></div><span class="reward">+20 pts</span><button class="quest-action" onclick="openQuest('friend')">Complete</button><button class="quest-share" onclick="shareQuestToDen('friend')">Share to Den</button></div>
+    <div class="quest" data-quest="resume"><div class="qicon">🧡</div><div class="quest-copy"><b>Make a failure résumé</b><small>Write down what setbacks taught you</small></div><span class="reward">+200 pts</span><button class="quest-action" onclick="openQuest('resume')">Complete</button><button class="quest-share" onclick="shareQuestToDen('resume')">Share to Den</button></div>
+    <div class="quest" data-quest="thanks"><div class="qicon">✉️</div><div class="quest-copy"><b>Write a thank-you note</b><small>Make someone's day</small></div><span class="reward">+30 pts</span><button class="quest-action" onclick="openQuest('thanks')">Complete</button><button class="quest-share" onclick="shareQuestToDen('thanks')">Share to Den</button></div>
+   </div></div>
+  </div>
  </section>
 
  <section class="page" id="community">
@@ -518,6 +536,24 @@ function buyCoat(id){const c=COATS.find(x=>x.id===id);if(!c||ownedCoats.includes
 function selectCoat(id){if(!ownedCoats.includes(id))return;coat=id;persist();refreshTigerAppearance();toast('Your tiger has a new coat color!')}
 
 function petTiger(){let t=document.getElementById('tiger');t.classList.remove('pat');void t.offsetWidth;t.classList.add('pat');toast('A happy little purr just for you ♡')}
+let archiveExpanded=true;
+function setReflectionMode(mode){
+ const quests=mode==='quests';
+ document.getElementById('reflectionMode').hidden=quests;
+ document.getElementById('questsMode').hidden=!quests;
+ document.getElementById('reflectionModeBtn').classList.toggle('active',!quests);
+ document.getElementById('questModeBtn').classList.toggle('active',quests);
+ document.getElementById('reflectionModeBtn').setAttribute('aria-selected',String(!quests));
+ document.getElementById('questModeBtn').setAttribute('aria-selected',String(quests));
+}
+function toggleArchive(){
+ archiveExpanded=!archiveExpanded;
+ const history=document.getElementById('history');
+ history.classList.toggle('archive-collapsed',!archiveExpanded);
+ const button=document.getElementById('archiveToggle');
+ button.textContent=archiveExpanded?'Collapse archive −':'Expand archive +';
+ button.setAttribute('aria-expanded',String(archiveExpanded));
+}
 function startPrompt(s){document.getElementById('journalPrompt').textContent=s;go('journal');document.getElementById('reflection').focus()}
 function saveReflection(){let v=document.getElementById('reflection').value.trim();if(!v){toast('Add a few words before saving.');return}let share=document.getElementById('shareReflection').checked;reflections.unshift({text:v,date:new Date().toLocaleString(),shared:share});points+=20;if(share)posts.unshift({name:'You',avatar:'🐯',accessory:'✦',time:'Just now',text:v,comments:[],likes:0});document.getElementById('reflection').value='';document.getElementById('shareReflection').checked=false;persist();renderHistory();toast('Reflection saved · +20 points');}
 function renderHistory(){let h=document.getElementById('history');document.getElementById('entryCount').textContent=reflections.length+' reflection'+(reflections.length===1?'':'s');h.innerHTML=reflections.length?reflections.map((r,i)=>`<div class="entry"><b>${escapeHtml(r.date)} ${r.shared?'· Shared with the den':'· Private'}</b><p>${escapeHtml(r.text)}</p></div>`).join(''):'<p>Your story is still being written. Save a reflection to begin your archive. 🌱</p>'}
@@ -762,14 +798,19 @@ function go(page) {
 }
 async function loadCommunityPosts() {
   if(!currentUser)return;
-  const [r,owned]=await Promise.all([
+  const [r,owned,votes,mine]=await Promise.all([
     supabaseClient.from('community_posts').select('id,author_name,content,created_at,author_coat,author_accessories').eq('post_type','community').order('created_at',{ascending:false}).limit(50),
-    supabaseClient.rpc('my_community_post_ids')
+    supabaseClient.rpc('my_community_post_ids'),
+    supabaseClient.rpc('community_post_vote_counts'),
+    supabaseClient.from('community_post_votes').select('post_id').eq('user_id',currentUser.id)
   ]);
   if(r.error){toast('Could not refresh the campus den.');return;}
   if(owned.error){toast('Could not identify your posts for deletion.');console.error(owned.error);}
+  if(votes.error||mine.error){console.error('Could not load community upvotes',votes.error||mine.error);}
   const ownPostIds=new Set((owned.data||[]).map(id=>String(id)));
-  posts=(r.data||[]).map(p=>({id:p.id,name:p.author_name,text:p.content,time:new Date(p.created_at).toLocaleString(),coat:p.author_coat||'original',accessories:Array.isArray(p.author_accessories)?p.author_accessories:[],isMine:ownPostIds.has(String(p.id)),comments:[],likes:0}));
+  const voteCounts=new Map((votes.data||[]).map(v=>[String(v.post_id),Number(v.vote_count)||0]));
+  const myVotes=new Set((mine.data||[]).map(v=>String(v.post_id)));
+  posts=(r.data||[]).map(p=>({id:p.id,name:p.author_name,text:p.content,time:new Date(p.created_at).toLocaleString(),coat:p.author_coat||'original',accessories:Array.isArray(p.author_accessories)?p.author_accessories:[],isMine:ownPostIds.has(String(p.id)),voteCount:voteCounts.get(String(p.id))||0,voted:myVotes.has(String(p.id)),comments:[]}));
   renderFeed();
 }
 async function loadGrowData() {
@@ -833,6 +874,20 @@ async function publishPost() {
   field.value='';selectedDenPrompt='';document.getElementById('denPromptLabel').hidden=true;
   points+=5;persist();await loadCommunityPosts();toast('Shared with your university den · +5 points');
 }
+async function togglePostVote(id){
+ if(!currentUser){toast('Sign in to upvote community stories.');return}
+ const post=posts.find(p=>String(p.id)===String(id));if(!post)return;
+ const button=[...document.querySelectorAll('.vote-button')].find(b=>b.getAttribute('onclick')===("togglePostVote('"+String(id)+"')"));
+ if(button)button.disabled=true;
+ let result;
+ if(post.voted){
+  result=await supabaseClient.from('community_post_votes').delete().eq('post_id',id).eq('user_id',currentUser.id);
+ }else{
+  result=await supabaseClient.from('community_post_votes').insert({post_id:id,user_id:currentUser.id});
+ }
+ if(result.error){toast('Your vote could not be saved: '+result.error.message);if(button)button.disabled=false;return}
+ await loadCommunityPosts();
+}
 async function deletePost(id){
  if(!currentUser||!id)return;
  if(!window.confirm('Delete this post? This cannot be undone.'))return;
@@ -843,7 +898,7 @@ async function deletePost(id){
 }
 function renderFeed() {
   const el=document.getElementById('feed');if(!el)return;
-  el.innerHTML=posts.length?posts.map(p=>'<article class="feed-card"><div class="feed-top">'+postAvatarMarkup(p.coat,p.accessories)+'<div><b>'+escapeHtml(p.name||'A fellow tiger')+'</b><small>'+escapeHtml(p.time||'')+'</small></div></div><p>'+escapeHtml(p.text).replace(/\n/g,'<br>')+'</p>'+(p.isMine?'<div class="feed-actions"><button class="linkbtn delete-post" onclick="deletePost(\''+String(p.id)+'\')">Delete my post</button></div>':'')+'</article>').join(''):'<div class="panel"><p>No stories have been shared in your university den yet. You can start with a small win or a kind reminder.</p></div>';
+  el.innerHTML=posts.length?posts.map(p=>'<article class="feed-card"><div class="feed-top">'+postAvatarMarkup(p.coat,p.accessories)+'<div><b>'+escapeHtml(p.name||'A fellow tiger')+'</b><small>'+escapeHtml(p.time||'')+'</small></div></div><p>'+escapeHtml(p.text).replace(/\n/g,'<br>')+'</p><div class="feed-actions"><button class="vote-button '+(p.voted?'voted':'')+'" onclick="togglePostVote(\''+String(p.id)+'\')">'+(p.voted?'▲ Upvoted':'△ Upvote')+' · '+(p.voteCount||0)+'</button>'+(p.isMine?'<button class="linkbtn delete-post" onclick="deletePost(\''+String(p.id)+'\')">Delete my post</button>':'')+'</div></article>').join(''):'<div class="panel"><p>No stories have been shared in your university den yet. You can start with a small win or a kind reminder.</p></div>';
   paintPostAvatars();
 }
 async function submitTogetherResponse() {
