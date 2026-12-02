@@ -826,7 +826,7 @@ async function deletePost(id){
 }
 function renderFeed() {
   const el=document.getElementById('feed');if(!el)return;
-  el.innerHTML=posts.length?posts.map(p=>'<article class="feed-card"><div class="feed-top">'+postAvatarMarkup(p.coat,p.accessories)+'<div><b>'+escapeHtml(p.name||'A fellow tiger')+'</b><small>'+escapeHtml(p.time||'')+'</small></div></div><p>'+escapeHtml(p.text).replace(/\\n/g,'<br>')+'</p>'+(p.isMine?'<div class="feed-actions"><button class="linkbtn delete-post" onclick="deletePost(\''+String(p.id)+'\')">Delete my post</button></div>':'')+'</article>').join(''):'<div class="panel"><p>No stories have been shared in your university den yet. You can start with a small win or a kind reminder.</p></div>';
+  el.innerHTML=posts.length?posts.map(p=>'<article class="feed-card"><div class="feed-top">'+postAvatarMarkup(p.coat,p.accessories)+'<div><b>'+escapeHtml(p.name||'A fellow tiger')+'</b><small>'+escapeHtml(p.time||'')+'</small></div></div><p>'+escapeHtml(p.text).replace(/\n/g,'<br>')+'</p>'+(p.isMine?'<div class="feed-actions"><button class="linkbtn delete-post" onclick="deletePost(\''+String(p.id)+'\')">Delete my post</button></div>':'')+'</article>').join(''):'<div class="panel"><p>No stories have been shared in your university den yet. You can start with a small win or a kind reminder.</p></div>';
   paintPostAvatars();
 }
 async function submitTogetherResponse() {
